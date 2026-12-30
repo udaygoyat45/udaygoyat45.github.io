@@ -288,7 +288,9 @@ aside.art { position: relative; }
 @media (min-width: 900px) {
   .split {
     --sq: min(400px, 28vw, 52vh);
-    --top: max(80px, calc((100vh - 560px) / 2));
+    /* Same offset on every page, so the sketch and header stay put
+       between pages and long pages are not pushed below the fold. */
+    --top: clamp(36px, 6vh, 64px);
     display: grid;
     grid-template-columns: var(--sq) 460px;
     justify-content: center;
@@ -300,16 +302,10 @@ aside.art { position: relative; }
     position: sticky;
     top: 0;
     align-self: start;
-    padding-top: calc(var(--top) + 50px);
+    padding-top: calc(var(--top) + 56px);
   }
 
   header.top { padding-top: var(--top); }
-
-  /* Reading pages start near the top so their content is not pushed
-     below the fold. Only the home page is centred vertically. */
-  body:not(.home) .split { --top: clamp(36px, 6vh, 64px); }
-
-  body:not(.home) aside.art { padding-top: calc(var(--top) + 56px); }
 
   .split .col {
     max-width: none;
@@ -317,7 +313,7 @@ aside.art { position: relative; }
   }
 }
 
-@media (min-width: 900px) and (max-height: 760px) {
+@media (min-width: 900px) and (max-height: 680px) {
   figure.sheet figcaption { display: none; }
 }
 
