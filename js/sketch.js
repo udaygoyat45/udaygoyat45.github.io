@@ -180,6 +180,9 @@
     // 0 in the dense middle, 1 where the lines have fully faded.
     halo(x, y) {
       const ins = D.soft * this.sc, reach = D.reach * this.sc + ins, h = this.S / 2, r = 60 * this.sc;
+      // With little room above the box, squeeze the fade to fit it.
+      const full = D.reach * this.sc;
+      if (y < this.cy && this.cy < full) y = this.cy - (this.cy - y) * (full / Math.max(this.cy, 1));
       const qx = Math.abs(x - this.cx - h) - (h - r), qy = Math.abs(y - this.cy - h) - (h - r);
       const d = Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r;
       return clamp((d + ins) / reach, 0, 1);

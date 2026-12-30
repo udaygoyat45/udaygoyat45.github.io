@@ -305,6 +305,12 @@ aside.art { position: relative; }
 
   header.top { padding-top: var(--top); }
 
+  /* Reading pages start near the top so their content is not pushed
+     below the fold. Only the home page is centred vertically. */
+  body:not(.home) .split { --top: clamp(36px, 6vh, 64px); }
+
+  body:not(.home) aside.art { padding-top: calc(var(--top) + 56px); }
+
   .split .col {
     max-width: none;
     padding: 0;
