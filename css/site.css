@@ -1,7 +1,8 @@
 /* Shared layout for every page.
    System sans, 15px / 1.3. The sketch column and the text column stay put:
-   a square rail (at most 420px) beside a 460px measure from 900px up,
-   and the same stack — drawing, then text — below that. */
+   a square rail (at most 400px) beside a 460px measure from 900px up,
+   and the same stack — drawing, then text — below that. The generous
+   margins leave room for the sketch to fade out around its box. */
 
 :root {
   --measure: 610px;
@@ -12,7 +13,7 @@
 
 * { box-sizing: border-box; }
 
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; overflow-x: clip; }
 
 body {
   margin: 0;
@@ -30,10 +31,14 @@ a {
 a:hover,
 a:focus-visible { text-decoration-color: currentColor; }
 
-a:focus-visible,
-#sketch:focus-visible {
+a:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 3px;
+}
+
+#sketch:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 6px;
 }
 
 .col {
@@ -111,27 +116,46 @@ h2.about { margin: 28px 0 0; }
 
 em { font-style: italic; }
 
-/* Square drawing, centred in the text measure when it is not in the side rail. */
+/* #sketch is the box the drawing is built around and the target for
+   clicks. The ink itself is on .sketch-layer canvases that js/sketch.js
+   adds to the aside, reaching past that box. */
 figure.sheet {
-  margin: 12px auto 0;
-  max-width: 920px;
-  padding: 0 20px;
+  position: relative;
+  z-index: 1;
+  margin: 0 auto;
+  max-width: 400px;
 }
 
 #sketch {
   display: block;
   width: 100%;
-  aspect-ratio: 4 / 3;
-  max-height: 72vh;
+  aspect-ratio: 1 / 1;
   cursor: pointer;
-  background: #fff;
 }
 
+.sketch-layer {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.split .text {
+  position: relative;
+  z-index: 1;
+}
+
+/* The caption sits below where the lines have faded. */
 figure.sheet figcaption {
-  max-width: calc(var(--measure) - 40px);
-  margin: 4px auto 0;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 0.36 * var(--sq, 300px));
+  margin: 0;
+  font-size: 13px;
   line-height: 1.3;
-  color: var(--soft);
+  text-align: center;
+  color: #6b6b6b;
+  pointer-events: none;
 }
 
 ul.rows {
@@ -217,11 +241,6 @@ article.project ul.rows li { margin-bottom: 6px; }
 
   h1 + p.soft { line-height: 1.3; }
 
-  #sketch {
-    aspect-ratio: 1 / 1;
-    max-height: none;
-  }
-
   .pics.three { grid-template-columns: 1fr 1fr; }
 }
 
@@ -253,53 +272,55 @@ article.project ul.rows li { margin-bottom: 6px; }
 
 .nowrap { white-space: nowrap; }
 
-aside.art figure.sheet {
-  margin: 0;
-  max-width: none;
-  padding: 0;
-}
-
-aside.art figure.sheet figcaption {
-  max-width: none;
-  margin: 4px 0 0;
-}
+aside.art { position: relative; }
 
 @media (max-width: 899px) {
-  aside.art { padding: 20px 20px 0; }
+  aside.art { padding: 72px 64px 60px; }
+
+  aside.art figure.sheet { max-width: 340px; }
+
+  /* No room for the caption between the drawing and the text. */
+  figure.sheet figcaption { display: none; }
 
   body.home main { padding-top: 0; }
 }
 
 @media (min-width: 900px) {
   .split {
+    --sq: min(400px, 28vw, 52vh);
+    --top: max(80px, calc((100vh - 560px) / 2));
     display: grid;
-    /* Later declaration in this block is the one that applies. */
-    grid-template-columns: minmax(0, min(560px, 40vw)) 460px;
+    grid-template-columns: var(--sq) 460px;
     justify-content: center;
-    column-gap: 56px;
-    padding: 0 28px;
+    column-gap: clamp(100px, 12vw, 190px);
+    padding: 0 28px 0 clamp(28px, 8vw, 140px);
   }
 
   aside.art {
     position: sticky;
     top: 0;
     align-self: start;
-    padding-top: 28px;
+    padding-top: calc(var(--top) + 50px);
   }
 
-  #sketch {
-    aspect-ratio: 4 / 3;
-    min-height: 0;
-    max-height: calc(100vh - 92px);
-  }
+  header.top { padding-top: var(--top); }
 
   .split .col {
     max-width: none;
     padding: 0;
   }
+}
 
-  /* Square rail, at most 420px and 32vw. Text stays 460px on the right. */
-  .split { grid-template-columns: min(420px, 32vw) 460px; }
+@media (min-width: 900px) and (max-height: 760px) {
+  figure.sheet figcaption { display: none; }
+}
+
+@media (min-width: 900px) and (max-width: 1100px) {
+  .split {
+    --sq: min(28vw, 52vh, calc(100vw - 460px - 80px - 84px));
+    column-gap: 80px;
+    padding-left: 56px;
+  }
 }
 
 /* Touch: list-row links and the top links are at least 24px tall. Desktop rows stay 20px. */
@@ -317,14 +338,6 @@ aside.art figure.sheet figcaption {
     display: inline-block;
     padding: 2.5px 0;
   }
-}
-
-/* Square at every width, at most 420px. This rule follows the media queries on purpose:
-   same specificity, so it wins for aspect-ratio and max-height wherever those queries match. */
-#sketch {
-  aspect-ratio: 1 / 1;
-  max-width: 420px;
-  max-height: none;
 }
 
 /* Subpages use the home shell. The first heading sits where the home About label does. */

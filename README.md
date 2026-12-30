@@ -9,7 +9,7 @@ index.html                  Home
 writing/                    Essays
 portfolio/                  Project notes
 css/site.css                Shared stylesheet
-js/sketch.js                Generative square sketch
+js/sketch.js                Generative flow-field sketch
 assets/                     Images
 resume.pdf                  Resume
 trng.pdf                    TRNG note (kept at its old URL)
@@ -18,7 +18,7 @@ google01ce66a28a4f09ef.html Search Console verification
 
 Every page uses the same shell: a square sketch on the left (on top, on a narrow screen) and a text column in the same place. The shell is repeated in each HTML file so the first paint is the finished layout and the sketch can start from a blank canvas. There is no build step.
 
-`js/sketch.js` draws one step per frame after that blank frame. Click, Enter, or Space starts a new drawing. `?seed=N` repeats a field. `prefers-reduced-motion` draws a still instead of animating.
+`js/sketch.js` draws a flow field around the `#sketch` box. Its lines fade out past the box and bend around the text column. Click, Enter, or Space starts a new drawing. `?seed=N` repeats a field. `prefers-reduced-motion` draws a still instead of animating.
 
 ## Preview
 
